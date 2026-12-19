@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulario de extracción de datos · Revisión sistemática</title>
+
+<!-- =====================================================================
+     ESTILOS (CSS): aspecto de la página.
+     Letra grande, botones amplios y diseño de una sola columna,
+     cómodo en el móvil y en el ordenador.
+     ===================================================================== -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    background: #f4f1f2;
+    color: #222;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  h1 { font-size: 1.35em; color: #7b1632; margin: 0 0 16px; }
+  h2 { font-size: 1.1em; margin: 0 0 12px; }
+  .tarjeta {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .oculto { display: none; }
+  .campo { margin-bottom: 24px; }
+  .campo > label, .campo > .etiqueta {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .obligatorio { color: #b00020; }
+  .ayuda { font-size: .85em; color: #555; margin-top: 4px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    font-size: 1em;
+    padding: 12px;
+    border: 2px solid #bbb;
+    border-radius: 8px;
+    background: #fff;
+  }
+  input:focus, select:focus { outline: 3px solid #e3b5c2; border-color: #7b1632; }
+  .opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .opcion input { width: 24px; height: 24px; margin: 0; }
+  button {
+    width: 100%;
+    font-size: 1.05em;
+    font-weight: 600;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #7b1632;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled { background: #b9a3aa; cursor: not-allowed; }
+  .error {
+    background: #fdecee;
+    border: 2px solid #b00020;
+    color: #7a0016;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 18px;
+  }
+  .error-campo { color: #b00020; font-size: .9em; margin-top: 6px; }
+  .codigo-final {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #7b1632;
+    word-break: break-word;
+  }
+</style>
+</head>
+
+<body>
+<main>
+  <h1>Extracción de datos · Revisión sistemática</h1>
+
+  <!-- ===================================================================
+       PANTALLA 1 · INFORMACIÓN Y CONSENTIMIENTO
+       No se puede continuar sin marcar la casilla.
+       =================================================================== -->
+  <section id="pantalla1" class="tarjeta">
+    <h2>Información</h2>
+    <p>Formulario de extracción de datos de la revisión sistemática sobre
+       desprescripción de antidepresivos en personas mayores con demencia.
+       Cada formulario corresponde a un estudio incluido, identificado con su
+       código. No se recogen datos de personas, solo de artículos publicados.</p>
+
+    <div class="campo">
+      <label class="opcion" for="consentimiento">
+        <input type="checkbox" id="consentimiento">
+        <span>He leído la información y deseo continuar <span class="obligatorio">*</span></span>
+      </label>
+      <div id="errorConsentimiento" class="error-campo oculto">
+        Debe marcar la casilla para continuar.
+      </div>
+    </div>
+
+    <button type="button" id="btnPantalla1">Continuar</button>
+  </section>
+
+  <!-- ===================================================================
+       PANTALLA 2 · CÓDIGO DEL ESTUDIO
+       En esta revisión el "código" es el identificador del estudio
+       (variable V1 id_estudio). Nunca se piden datos de personas.
+       =================================================================== -->
+  <section id="pantalla2" class="tarjeta oculto">
+    <h2>Código del estudio</h2>
+
+    <div class="campo">
+      <label for="id_estudio">
+        Identificador del estudio (primer autor y año) <span class="obligatorio">*</span>
+      </label>
+      <input type="text" id="id_estudio" autocomplete="off" placeholder="Ejemplo: Autor 2025">
+      <div class="ayuda">Escriba solo el primer autor y el año del artículo.</div>
+      <div id="errorIdEstudio" class="error-campo oculto">
+        Este campo es obligatorio.
+      </div>
+    </div>
+
+    <button type="button" id="btnPantalla2">Continuar</button>
+  </section>
+
+  <!-- ===================================================================
+       PANTALLA 3 · PREGUNTAS (V2, V3 y V4, en orden)
+       =================================================================== -->
+  <section id="pantalla3" class="tarjeta oculto">
+    <h2>Datos del estudio</h2>
+
+    <!-- Mensaje general de error del envío (oculto hasta que haga falta) -->
+    <div id="errorEnvio" class="error oculto" role="alert"></div>
+
+    <!-- V2 diseno_estudio · Opción única (lista) · Obligatorio -->
+    <div class="campo">
+      <label for="diseno_estudio">
+        Diseño del estudio <span class="obligatorio">*</span>
+      </label>
+      <select id="diseno_estudio">
+        <option value="">— Seleccione una opción —</option>
+        <option value="eca_individual">Ensayo aleatorizado individual</option>
+        <option value="eca_conglomerados">Ensayo aleatorizado por conglomerados</option>
+        <option value="cohorte">Cohorte</option>
+        <option value="antes_despues">Antes y después</option>
+        <option value="otro">Otro</option>
+      </select>
+      <div id="errorDiseno" class="error-campo oculto">Seleccione una opción.</div>
+    </div>
+
+    <!-- V3 sint_discont_informa · Sí / No · Obligatorio -->
+    <div class="campo">
+      <span class="etiqueta">
+        ¿El estudio informa síntomas de discontinuación? <span class="obligatorio">*</span>
+      </span>
+      <label class="opcion">
+        <input type="radio" name="sint_discont_informa" value="si"> <span>Sí</span>
+      </label>
+      <label class="opcion">
+        <input type="radio" name="sint_discont_informa" value="no"> <span>No</span>
+      </label>
+      <div id="errorInforma" class="error-campo oculto">Seleccione Sí o No.</div>
+    </div>
+
+    <!-- V4 sint_discont_eventos · Número entero · Opcional
+         Solo aparece si en V3 se ha marcado "Sí". -->
+    <div class="campo oculto" id="bloqueEventos">
+      <label for="sint_discont_eventos">
+        Número de participantes con síntomas de discontinuación
+      </label>
+      <input type="number" id="sint_discont_eventos" min="0" step="1" inputmode="numeric">
+      <div class="ayuda">Opcional. Número entero, 0 o más.</div>
+      <div id="errorEventos" class="error-campo oculto">
+        Escriba un número entero igual o mayor que 0, o deje el campo vacío.
+      </div>
+    </div>
+
+    <button type="button" id="btnEnviar">Enviar</button>
+  </section>
+
+  <!-- ===================================================================
+       PANTALLA 4 · CONFIRMACIÓN (sin posibilidad de reenviar)
+       =================================================================== -->
+  <section id="pantalla4" class="tarjeta oculto">
+    <h2>Datos guardados correctamente</h2>
+    <p>Se ha registrado el estudio:</p>
+    <p class="codigo-final" id="codigoConfirmado"></p>
+    <p>Puede cerrar esta página. Para registrar otro estudio, vuelva a abrir el formulario.</p>
+  </section>
+</main>
+
+<!-- =====================================================================
+     LIBRERÍA OFICIAL DE SUPABASE (supabase-js), cargada desde un CDN.
+     Es la única pieza externa de la página. [VERIFICAR que esta es la
+     dirección que indica la documentación actual de Supabase]
+     ===================================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // ===================================================================
+  // 1. CONFIGURACIÓN: AQUÍ PEGAS TUS DOS DATOS DE SUPABASE
+  //    - SUPABASE_URL: la Project URL (termina en .supabase.co, sin /rest/v1/)
+  //    - SUPABASE_ANON_KEY: la clave pública (publishable / anon).
+  //    NUNCA pegues aquí la clave secret / service_role.
+  // ===================================================================
+  const SUPABASE_URL = "https://ypsxhfckbaobckmrzxsz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hw6M6ZQUlIW4an5hH5dYww_ArR7DELf";
+
+  // Nombre de la tabla donde se guardan los datos
+  const TABLA = "extraccion_estudios";
+
+  // ===================================================================
+  // 2. CONEXIÓN CON SUPABASE
+  //    Se desactiva el guardado de sesión para no almacenar nada en el
+  //    dispositivo (sin localStorage ni cookies).
+  // ===================================================================
+  let clienteSupabase = null;
+  try {
+    clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+  } catch (e) {
+    clienteSupabase = null; // Se avisará al intentar enviar
+  }
+
+  // ===================================================================
+  // 3. FUNCIONES DE AYUDA
+  // ===================================================================
+  const $ = (id) => document.getElementById(id);
+
+  // Muestra una pantalla y oculta las demás
+  function mostrarPantalla(numero) {
+    [1, 2, 3, 4].forEach(n => $("pantalla" + n).classList.add("oculto"));
+    $("pantalla" + numero).classList.remove("oculto");
+    window.scrollTo(0, 0);
+  }
+
+  // Muestra u oculta un mensaje de error
+  function errorVisible(id, visible) {
+    $(id).classList.toggle("oculto", !visible);
+  }
+
+  // Devuelve "si", "no" o null según el botón marcado en V3
+  function valorInforma() {
+    const marcado = document.querySelector('input[name="sint_discont_informa"]:checked');
+    return marcado ? marcado.value : null;
+  }
+
+  // ===================================================================
+  // 4. PANTALLA 1 → 2: comprobar el consentimiento
+  // ===================================================================
+  $("btnPantalla1").addEventListener("click", () => {
+    const ok = $("consentimiento").checked;
+    errorVisible("errorConsentimiento", !ok);
+    if (ok) mostrarPantalla(2);
+  });
+
+  // ===================================================================
+  // 5. PANTALLA 2 → 3: comprobar el identificador del estudio
+  // ===================================================================
+  $("btnPantalla2").addEventListener("click", () => {
+    const ok = $("id_estudio").value.trim() !== "";
+    errorVisible("errorIdEstudio", !ok);
+    if (ok) mostrarPantalla(3);
+  });
+
+  // ===================================================================
+  // 6. V4 solo aparece si V3 = "Sí". Si se cambia a "No", se vacía.
+  // ===================================================================
+  document.querySelectorAll('input[name="sint_discont_informa"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      const esSi = valorInforma() === "si";
+      $("bloqueEventos").classList.toggle("oculto", !esSi);
+      if (!esSi) {
+        $("sint_discont_eventos").value = "";
+        errorVisible("errorEventos", false);
+      }
+    });
+  });
+
+  // ===================================================================
+  // 7. VALIDAR LAS PREGUNTAS DE LA PANTALLA 3
+  //    Devuelve los datos listos para guardar, o null si hay errores.
+  // ===================================================================
+  function validarYRecoger() {
+    let correcto = true;
+
+    // V2: obligatoria
+    const diseno = $("diseno_estudio").value;
+    errorVisible("errorDiseno", diseno === "");
+    if (diseno === "") correcto = false;
+
+    // V3: obligatoria
+    const informa = valorInforma();
+    errorVisible("errorInforma", informa === null);
+    if (informa === null) correcto = false;
+
+    // V4: opcional; si se rellena, entero ≥ 0
+    let eventos = null;
+    const textoEventos = $("sint_discont_eventos").value.trim();
+    if (informa === "si" && textoEventos !== "") {
+      const n = Number(textoEventos);
+      const valido = Number.isInteger(n) && n >= 0;
+      errorVisible("errorEventos", !valido);
+      if (!valido) correcto = false; else eventos = n;
+    } else {
+      errorVisible("errorEventos", false);
+    }
+
+    if (!correcto) return null;
+
+    // Fila que se guardará, con EXACTAMENTE los nombres de las columnas
+    return {
+      id_estudio: $("id_estudio").value.trim(),
+      diseno_estudio: diseno,
+      sint_discont_informa: informa === "si",   // true = Sí, false = No
+      sint_discont_eventos: eventos,              // número entero o vacío
+      consentimiento: true
+    };
+  }
+
+  // ===================================================================
+  // 8. ENVÍO A SUPABASE
+  //    - Desactiva el botón para evitar envíos dobles.
+  //    - Si falla: mensaje en español, se conserva lo escrito y se
+  //      puede reintentar.
+  //    - Si funciona: pantalla de confirmación sin opción de reenviar.
+  //    Nota: no se pide a Supabase que devuelva la fila guardada, porque
+  //    la tabla no permite leer (eso es lo que la protege).
+  // ===================================================================
+  $("btnEnviar").addEventListener("click", async () => {
+    errorVisible("errorEnvio", false);
+
+    const fila = validarYRecoger();
+    if (!fila) return; // Hay campos sin completar: se marcan en rojo
+
+    const boton = $("btnEnviar");
+    boton.disabled = true;
+    boton.textContent = "Enviando…";
+
+    try {
+      if (!clienteSupabase) throw new Error("sin_conexion");
+      const { error } = await clienteSupabase.from(TABLA).insert(fila);
+      if (error) throw error;
+
+      // Éxito
+      $("codigoConfirmado").textContent = fila.id_estudio;
+      mostrarPantalla(4);
+    } catch (e) {
+      // Fallo: se explica y se permite reintentar
+      $("errorEnvio").textContent =
+        "No se han podido guardar los datos. Compruebe su conexión a internet " +
+        "y vuelva a pulsar «Enviar». Lo que ha escrito se ha conservado." +
+        (e && e.message && e.message !== "sin_conexion" ? " (Detalle técnico: " + e.message + ")" : "");
+      errorVisible("errorEnvio", true);
+      boton.disabled = false;
+      boton.textContent = "Enviar";
+      window.scrollTo(0, 0);
+    }
+  });
+</script>
+</body>
+</html>
